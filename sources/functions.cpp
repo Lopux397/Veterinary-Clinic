@@ -395,7 +395,20 @@ void analyticsMenu(const VetClinic& clinic)
                     throw InputFormatException("The sort key must be 1, 2 or 3");
 
                 std::cout << std::endl;
-                analytics.printSorted(key == 1 ? Name : key == 2 ? Age : Price, std::cout);
+                
+                if (key == 1) 
+                {
+                    analytics.printSorted(Name, std::cout);
+                }
+                if (key == 2)
+                {
+                    analytics.printSorted(Age, std::cout);
+                }
+                else if (key == 3)
+                {
+                    analytics.printSorted(Price, std::cout);
+                }
+                
                 clinic.logEvent("INFO: Analytics: sorted list of animals displayed");
                 break;
             }

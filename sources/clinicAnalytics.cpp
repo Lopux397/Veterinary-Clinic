@@ -1,5 +1,18 @@
 #include "../headers/clinicAnalytics.h"
 
+namespace
+{
+    struct TransparentStringHash
+    {
+        using is_transparent = void;
+
+        std::size_t operator()(std::string_view value) const noexcept
+        {
+            return std::hash<std::string_view>{}(value);
+        }
+    };
+}
+
 ClinicAnalytics::ClinicAnalytics(const VetClinic& clinicTemp) : clinic(clinicTemp) {}
 
 std::vector<AnimalPtr> ClinicAnalytics::snapshot() const
@@ -223,7 +236,7 @@ void ClinicAnalytics::printStatistics(std::ostream& os) const
 
     // std::unordered_map: нужен только подсчёт по ключу, порядок не важен,
     // а поиск по имени врача в среднем выполняется за O(1).
-    std::unordered_map<std::string, std::size_t> appealsByVet;
+    std::unordered_map<std::string, std::size_t, TransparentStringHash, std::equal_to<>> appealsByVet;
     std::ranges::for_each(clinic.getAppeals(),
         [&appealsByVet](const Appeals& ap) { ++appealsByVet[ap.getVet().getName()]; });
 
