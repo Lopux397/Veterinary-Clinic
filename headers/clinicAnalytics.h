@@ -20,6 +20,7 @@
 #include <string_view>
 #include <unordered_map>
 #include <vector>
+#include <ranges>
 
 using AnimalPtr = std::shared_ptr<Animal>;
 
@@ -46,15 +47,13 @@ private:
     template<typename Extractor>
     void printUnique(std::ostream& os, std::string_view title, Extractor extract) const
     {
-        std::set<std::string> values;
+        std::set<std::string, std::less<>> values;
 
-        std::transform(clinic.getAnimal().begin(), clinic.getAnimal().end(),
-            std::inserter(values, values.end()),
+        std::ranges::transform(clinic.getAnimal(), std::inserter(values, values.end()),
             [&extract](const AnimalPtr& a) { return extract(*a); });
 
         os << title << " (" << values.size() << "):\n";
-        std::for_each(values.begin(), values.end(),
-            [&os](const std::string& value) { os << "  - " << value << '\n'; });
+        std::ranges::for_each(values, [&os](const std::string& value) { os << "  - " << value << '\n'; });
     }
 
 public:

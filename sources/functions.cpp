@@ -306,10 +306,10 @@ namespace
             return std::nullopt;
 
         unsigned int value = 0;
-        const auto result = std::from_chars(line.data(), line.data() + line.size(), value);
-
-        if (result.ec != std::errc{} || result.ptr != line.data() + line.size())
-            throw InputFormatException("The age must be a non-negative number");
+        
+        if (const auto result = std::from_chars(line.data(), line.data() + line.size(), value);
+            result.ec != std::errc{} || result.ptr != line.data() + line.size())
+                throw InputFormatException("The age must be a non-negative number");
 
         return value;
     }
@@ -386,6 +386,8 @@ void analyticsMenu(const VetClinic& clinic)
                 break;
             case 2:
             {
+                using enum ClinicAnalytics::SortKey;
+
                 std::cout << "Sort by: 1. Name  2. Age (oldest first)  3. Checkup price (highest first)" << std::endl;
                 const long long key = readNumber("Select the key: ");
 
@@ -393,9 +395,7 @@ void analyticsMenu(const VetClinic& clinic)
                     throw InputFormatException("The sort key must be 1, 2 or 3");
 
                 std::cout << std::endl;
-                analytics.printSorted(key == 1 ? ClinicAnalytics::SortKey::Name
-                    : key == 2 ? ClinicAnalytics::SortKey::Age
-                    : ClinicAnalytics::SortKey::Price, std::cout);
+                analytics.printSorted(key == 1 ? Name : key == 2 ? Age : Price, std::cout);
                 clinic.logEvent("INFO: Analytics: sorted list of animals displayed");
                 break;
             }

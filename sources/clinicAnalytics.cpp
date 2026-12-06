@@ -7,7 +7,7 @@ std::vector<AnimalPtr> ClinicAnalytics::snapshot() const
     std::vector<AnimalPtr> result;
     result.reserve(clinic.getAnimal().size());
 
-    std::copy_if(clinic.getAnimal().begin(), clinic.getAnimal().end(), std::back_inserter(result),
+    std::ranges::copy_if(clinic.getAnimal(), std::back_inserter(result), 
         [](const AnimalPtr& a) { return a != nullptr; });
 
     return result;
@@ -16,8 +16,8 @@ std::vector<AnimalPtr> ClinicAnalytics::snapshot() const
 std::string ClinicAnalytics::toLower(std::string_view text)
 {
     std::string result(text);
-    std::transform(result.begin(), result.end(), result.begin(),
-        [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+    std::ranges::transform(result, result.begin(), 
+        [](unsigned char c) { return static_cast<char>(std::tolower(c));});
     return result;
 }
 
@@ -29,9 +29,9 @@ std::string ClinicAnalytics::describe(const Animal& a)
 
 void ClinicAnalytics::groupByType(std::ostream& os) const
 {
-    std::map<std::string, std::vector<AnimalPtr>> groups;
+    std::map<std::string, std::vector<AnimalPtr>, std::less<>> groups;
 
-    std::for_each(clinic.getAnimal().begin(), clinic.getAnimal().end(),
+    std::ranges::for_each(clinic.getAnimal(), 
         [&groups](const AnimalPtr& a) { if (a) groups[a->getType()].push_back(a); });
 
     if (groups.empty())
@@ -40,11 +40,11 @@ void ClinicAnalytics::groupByType(std::ostream& os) const
         return;
     }
 
-    std::for_each(groups.begin(), groups.end(),
+    std::ranges::for_each(groups, 
         [&os](const auto& group)
         {
             os << group.first << " (" << group.second.size() << "):\n";
-            std::for_each(group.second.begin(), group.second.end(),
+            std::ranges::for_each(group.second,
                 [&os](const AnimalPtr& a) { os << "  - " << describe(*a) << '\n'; });
         });
 }
@@ -62,21 +62,21 @@ void ClinicAnalytics::printSorted(SortKey key, std::ostream& os) const
     switch (key)
     {
     case SortKey::Name:
-        std::stable_sort(animals.begin(), animals.end(),
+        std::ranges::stable_sort(animals, 
             [](const AnimalPtr& a, const AnimalPtr& b) { return a->getName() < b->getName(); });
         break;
     case SortKey::Age:
-        std::stable_sort(animals.begin(), animals.end(),
+        std::ranges::stable_sort(animals, 
             [](const AnimalPtr& a, const AnimalPtr& b) { return a->getAge() > b->getAge(); });
         break;
     case SortKey::Price:
-        std::stable_sort(animals.begin(), animals.end(),
+        std::ranges::stable_sort(animals, 
             [](const AnimalPtr& a, const AnimalPtr& b) { return a->checkupPrice() > b->checkupPrice(); });
         break;
     }
 
     int number = 1;
-    std::for_each(animals.begin(), animals.end(),
+    std::ranges::for_each(animals, 
         [&os, &number](const AnimalPtr& a) { os << number++ << ". " << describe(*a) << '\n'; });
 }
 
@@ -93,7 +93,7 @@ void ClinicAnalytics::printTopByPrice(std::size_t n, std::ostream& os) const
     n = (std::min)(n, animals.size());
     const auto middle = animals.begin() + static_cast<std::ptrdiff_t>(n);
 
-    std::partial_sort(animals.begin(), middle, animals.end(),
+    std::ranges::partial_sort(animals, middle, 
         [](const AnimalPtr& a, const AnimalPtr& b) { return a->checkupPrice() > b->checkupPrice(); });
 
     int number = 1;
@@ -109,7 +109,7 @@ std::vector<AnimalPtr> ClinicAnalytics::findAnimals(std::string_view type, std::
 
     std::vector<AnimalPtr> result;
 
-    std::copy_if(clinic.getAnimal().begin(), clinic.getAnimal().end(), std::back_inserter(result),
+    std::ranges::copy_if(clinic.getAnimal(), std::back_inserter(result),
         [&](const AnimalPtr& a)
         {
             return a
@@ -131,7 +131,7 @@ void ClinicAnalytics::printAnimals(const std::vector<AnimalPtr>& animals, std::o
     }
 
     int number = 1;
-    std::for_each(animals.begin(), animals.end(),
+    std::ranges::for_each(animals,
         [&os, &number](const AnimalPtr& a) { os << number++ << ". " << describe(*a) << '\n'; });
 }
 
@@ -141,7 +141,7 @@ std::vector<Appeals> ClinicAnalytics::findAppealsOfVet(std::string_view vetName)
 
     std::vector<Appeals> result;
 
-    std::copy_if(clinic.getAppeals().begin(), clinic.getAppeals().end(), std::back_inserter(result),
+    std::ranges::copy_if(clinic.getAppeals(), std::back_inserter(result),
         [&nameLower](const Appeals& ap) { return toLower(ap.getVet().getName()) == nameLower; });
 
     return result;
@@ -156,7 +156,7 @@ void ClinicAnalytics::printAppeals(const std::vector<Appeals>& found, std::ostre
     }
 
     int number = 1;
-    std::for_each(found.begin(), found.end(),
+    std::ranges::for_each(found,
         [&os, &number](const Appeals& ap)
         {
             os << "--- Appeal " << number++ << " ---\n" << ap;
@@ -165,7 +165,7 @@ void ClinicAnalytics::printAppeals(const std::vector<Appeals>& found, std::ostre
 
 std::size_t ClinicAnalytics::countOlderThan(unsigned int age) const
 {
-    return static_cast<std::size_t>(std::count_if(clinic.getAnimal().begin(), clinic.getAnimal().end(),
+    return static_cast<std::size_t>(std::ranges::count_if(clinic.getAnimal(), 
         [age](const AnimalPtr& a) { return a && a->getAge() > age; }));
 }
 
@@ -179,15 +179,15 @@ void ClinicAnalytics::printMinMax(std::ostream& os) const
         return;
     }
 
-    const auto age = std::minmax_element(animals.begin(), animals.end(),
+    const auto [ageMin , ageMax] = std::ranges::minmax_element(animals,
         [](const AnimalPtr& a, const AnimalPtr& b) { return a->getAge() < b->getAge(); });
-    const auto price = std::minmax_element(animals.begin(), animals.end(),
+    const auto [priceMin, priceMax] = std::ranges::minmax_element(animals,
         [](const AnimalPtr& a, const AnimalPtr& b) { return a->checkupPrice() < b->checkupPrice(); });
 
-    os << "Youngest:       " << describe(**age.first) << '\n';
-    os << "Oldest:         " << describe(**age.second) << '\n';
-    os << "Cheapest check: " << describe(**price.first) << '\n';
-    os << "Priciest check: " << describe(**price.second) << '\n';
+    os << "Youngest:       " << describe(**ageMin) << '\n';
+    os << "Oldest:         " << describe(**ageMax) << '\n';
+    os << "Cheapest check: " << describe(**priceMin) << '\n';
+    os << "Priciest check: " << describe(**priceMax) << '\n';
 }
 
 void ClinicAnalytics::printUniqueOwners(std::ostream& os) const
@@ -214,7 +214,7 @@ void ClinicAnalytics::printStatistics(std::ostream& os) const
             [](double sum, const AnimalPtr& a) { return sum + a->getAge(); });
         const double totalPrice = std::accumulate(animals.begin(), animals.end(), 0.0,
             [](double sum, const AnimalPtr& a) { return sum + a->checkupPrice(); });
-        const double count = static_cast<double>(animals.size());
+        const auto count = static_cast<double>(animals.size());
 
         os << std::format("Average age:             {:.2f}\n", totalAge / count);
         os << std::format("Total checkup price:     {:.2f}\n", totalPrice);
@@ -224,7 +224,7 @@ void ClinicAnalytics::printStatistics(std::ostream& os) const
     // std::unordered_map: нужен только подсчёт по ключу, порядок не важен,
     // а поиск по имени врача в среднем выполняется за O(1).
     std::unordered_map<std::string, std::size_t> appealsByVet;
-    std::for_each(clinic.getAppeals().begin(), clinic.getAppeals().end(),
+    std::ranges::for_each(clinic.getAppeals(),
         [&appealsByVet](const Appeals& ap) { ++appealsByVet[ap.getVet().getName()]; });
 
     if (appealsByVet.empty())
@@ -234,13 +234,12 @@ void ClinicAnalytics::printStatistics(std::ostream& os) const
     }
 
     // При равенстве побеждает врач с меньшим именем, поэтому результат не зависит от порядка в хеш-таблице.
-    const auto busiest = std::max_element(appealsByVet.begin(), appealsByVet.end(),
-        [](const auto& a, const auto& b)
+    const auto busiest = std::ranges::max_element(appealsByVet, [](const auto& a, const auto& b)
         {
             return a.second < b.second || (a.second == b.second && a.first > b.first);
         });
-
-    const auto vetIt = std::find_if(clinic.getVet().begin(), clinic.getVet().end(),
+    
+    const auto vetIt = std::ranges::find_if(clinic.getVet(),
         [&busiest](const Vet& v) { return v.getName() == busiest->first; });
 
     os << "Busiest vet:   " << busiest->first;
@@ -248,7 +247,7 @@ void ClinicAnalytics::printStatistics(std::ostream& os) const
         os << " (" << vetIt->getSpeciality() << ")";
     os << " - " << busiest->second << " appeal(s)\n";
 
-    const auto idle = std::count_if(clinic.getVet().begin(), clinic.getVet().end(),
+    const auto idle = std::ranges::count_if(clinic.getVet(), 
         [&appealsByVet](const Vet& v) { return !appealsByVet.contains(v.getName()); });
 
     os << "Vets without appeals: " << idle << '\n';
