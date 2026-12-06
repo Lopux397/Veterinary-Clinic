@@ -381,7 +381,7 @@ void analyticsMenu(const VetClinic& clinic)
             switch (option)
             {
             case 1:
-                analytics.groupByType();
+                analytics.groupByType(std::cout);
                 clinic.logEvent("INFO: Analytics: animals grouped by type");
                 break;
             case 2:
@@ -395,7 +395,7 @@ void analyticsMenu(const VetClinic& clinic)
                 std::cout << std::endl;
                 analytics.printSorted(key == 1 ? ClinicAnalytics::SortKey::Name
                     : key == 2 ? ClinicAnalytics::SortKey::Age
-                    : ClinicAnalytics::SortKey::Price);
+                    : ClinicAnalytics::SortKey::Price, std::cout);
                 clinic.logEvent("INFO: Analytics: sorted list of animals displayed");
                 break;
             }
@@ -404,7 +404,7 @@ void analyticsMenu(const VetClinic& clinic)
                 const long long n = readNumber("How many animals to show: ");
 
                 std::cout << std::endl;
-                analytics.printTopByPrice(static_cast<std::size_t>(n));
+                analytics.printTopByPrice(static_cast<std::size_t>(n), std::cout);
                 clinic.logEvent("INFO: Analytics: top animals by checkup price displayed");
                 break;
             }
@@ -417,7 +417,7 @@ void analyticsMenu(const VetClinic& clinic)
                 const auto maxAge = readOptionalAge("Maximum age: ");
 
                 std::cout << std::endl;
-                analytics.printAnimals(analytics.findAnimals(type, owner, minAge, maxAge));
+                analytics.printAnimals(analytics.findAnimals(type, owner, minAge, maxAge), std::cout);
                 clinic.logEvent("INFO: Analytics: animals searched by criteria");
                 break;
             }
@@ -426,7 +426,7 @@ void analyticsMenu(const VetClinic& clinic)
                 const std::string name = readLine("Enter the vet's full name: ");
 
                 std::cout << std::endl;
-                analytics.printAppeals(analytics.findAppealsOfVet(name));
+                analytics.printAppeals(analytics.findAppealsOfVet(name), std::cout);
                 clinic.logEvent("INFO: Analytics: appeals searched by vet");
                 break;
             }
@@ -439,17 +439,17 @@ void analyticsMenu(const VetClinic& clinic)
                 break;
             }
             case 7:
-                analytics.printMinMax();
+                analytics.printMinMax(std::cout);
                 clinic.logEvent("INFO: Analytics: min/max displayed");
                 break;
             case 8:
-                analytics.printUniqueOwners();
+                analytics.printUniqueOwners(std::cout);
                 std::cout << std::endl;
-                analytics.printUniqueBreeds();
+                analytics.printUniqueBreeds(std::cout);
                 clinic.logEvent("INFO: Analytics: unique owners and breeds displayed");
                 break;
             case 9:
-                analytics.printStatistics();
+                analytics.printStatistics(std::cout);
                 clinic.logEvent("INFO: Analytics: statistics displayed");
                 break;
             case 0:
