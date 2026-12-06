@@ -17,3 +17,4 @@ void scheduleAppointment(VetClinic& clinic);
 void removeVeterinarian(VetClinic& clinic);
 void removeAnimal(VetClinic& clinic);
 void createReport(const VetClinic& clinic);
+void analyticsMenu(const VetClinic& clinic);
