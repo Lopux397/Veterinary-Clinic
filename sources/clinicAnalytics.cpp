@@ -119,7 +119,7 @@ std::vector<AnimalPtr> ClinicAnalytics::findAnimals(std::string_view type, std::
 {
     const std::string typeLower = toLower(type);
     const std::string ownerLower = toLower(owner);
-
+        
     std::vector<AnimalPtr> result;
 
     std::ranges::copy_if(clinic.getAnimal(), std::back_inserter(result),
@@ -245,6 +245,13 @@ void ClinicAnalytics::printStatistics(std::ostream& os) const
         os << "No appeals yet.\n";
         return;
     }
+    
+    os << std::endl;
+    for (const auto& it : appealsByVet) 
+    {
+        os << it.first << " : " << it.second << std::endl;
+    }
+    os << std::endl;
 
     // При равенстве побеждает врач с меньшим именем, поэтому результат не зависит от порядка в хеш-таблице.
     const auto busiest = std::ranges::max_element(appealsByVet, [](const auto& a, const auto& b)
