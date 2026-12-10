@@ -246,13 +246,6 @@ void ClinicAnalytics::printStatistics(std::ostream& os) const
         return;
     }
     
-    os << std::endl;
-    for (const auto& it : appealsByVet) 
-    {
-        os << it.first << " : " << it.second << std::endl;
-    }
-    os << std::endl;
-
     // При равенстве побеждает врач с меньшим именем, поэтому результат не зависит от порядка в хеш-таблице.
     const auto busiest = std::ranges::max_element(appealsByVet, [](const auto& a, const auto& b)
         {
